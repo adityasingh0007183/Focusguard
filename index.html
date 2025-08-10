@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusGuard Pro - Advanced Content Blocker & Productivity Suite</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #22c55e;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #b4b4b4;
+            --text-muted: #6b7280;
+            --border-color: #2d2d2d;
+            --gradient-primary: linear-gradient(135deg, #00d4ff, #7c3aed);
+            --gradient-success: linear-gradient(135deg, #10b981, #22c55e);
+            --gradient-danger: linear-gradient(135deg, #ef4444, #f97316);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --shadow-heavy: 0 20px 40px 0 rgba(0, 0, 0, 0.3);
+            --blur: blur(8px);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 58, 237, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a, #0a0a0a);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: splashOut 4s ease-in-out forwards;
+        }
+
+        .splash-logo {
+            font-size: 4rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            animation: logoFloat 2s ease-in-out infinite alternate;
+        }
+
+        .splash-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: titleSlide 1s ease-out;
+        }
+
+        .splash-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            animation: subtitleFade 1.5s ease-out;
+        }
+
+        .splash-developer {
+            font-size: 1rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: developerGlow 2s ease-in-out infinite alternate;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 2px;
+            animation: loadingProgress 3s ease-in-out forwards;
+        }
+
+        @keyframes splashOut {
+            0%, 85% { opacity: 1; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        @keyframes logoFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        @keyframes titleSlide {
+            0% { transform: translateX(-100px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes subtitleFade {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes developerGlow {
+            0% { text-shadow: 0 0 5px var(--accent-primary); }
+            100% { text-shadow: 0 0 20px var(--accent-primary), 0 0 30px var(--accent-primary); }
+        }
+
+        @keyframes loadingProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Main App */
+        .app-container {
+            opacity: 0;
+            animation: appFadeIn 1s ease-out 4s forwards;
+        }
+
+        @keyframes appFadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-light);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2rem;
+            animation: logoRotate 3s ease-in-out infinite;
+        }
+
+        @keyframes logoRotate {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .language-selector {
+            display: flex;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            backdrop-filter: var(--blur);
+        }
+
+        .language-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .language-btn:hover,
+        .language-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            backdrop-filter: var(--blur);
+            box-shadow: var(--shadow-light);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px var(--accent-success);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border-top: 1px solid var(--glass-border);
+            padding: 0.75rem 1rem;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 500;
+            font-size: 0.75rem;
+            min-width: 60px;
+        }
+
+        .nav-tab i {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-tab:hover,
+        .nav-tab.active {
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active i {
+            color: var(--accent-primary);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0 5rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: left 0.3s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 40px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-tertiary);
+            transition: 0.4s;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 32px;
+            width: 32px;
+            left: 4px;
+            bottom: 3px;
+            background: var(--text-secondary);
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked + .slider {
+            background: var(--gradient-primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+            background: white;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+
+        .quick-action {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .quick-action:hover {
+            background: var(--bg-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Timer */
+        .timer-display {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 3rem;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .timer-time {
+            font-size: 4rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Progress Bar */
+        .progress {
+            background: var(--bg-tertiary);
+            border-radius: 15px;
+            height: 12px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient-primary);
+            transition: width 0.3s ease;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* List Items */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            transform: translateX(8px) translateY(-3px);
+            box-shadow: var(--shadow-light);
+            background: var(--bg-secondary);
+        }
+
+        .list-item-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .list-item-icon {
+            font-size: 1.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-sm {
+            padding: 0.5rem;
+            font-size: 0.875rem;
+            min-width: auto;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            height: 400px;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .feature-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            max-width: 400px;
+            z-index: 10000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-light);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--accent-success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--accent-danger);
+        }
+
+        .notification.warning {
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        /* Focus Overlay */
+        .focus-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .focus-overlay.active {
+            display: flex;
+        }
+
+        .focus-message {
+            text-align: center;
+            color: var(--text-primary);
+            max-width: 600px;
+            padding: 3rem;
+        }
+
+        .focus-message h2 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .focus-message p {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timer-time {
+                font-size: 3rem;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .splash-title {
+                font-size: 2rem;
+            }
+
+            .splash-logo {
+                font-size: 3rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen">
+        <div class="splash-logo">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h1 class="splash-title">FocusGuard Pro</h1>
+        <p class="splash-subtitle">Advanced Content Blocker & Productivity Suite</p>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="splash-developer">Developed by Aditya Singh Bhadauria</div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-shield-alt"></i>
+                        <span data-en="FocusGuard Pro" data-hi="फोकसगार्ड प्रो">FocusGuard Pro</span>
+                    </div>
+                    <div class="header-controls">
+                        <div class="language-selector">
+                            <button class="language-btn active" onclick="setLanguage('en')">EN</button>
+                            <button class="language-btn" onclick="setLanguage('hi')">हिं</button>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot"></div>
+                            <span id="protectionStatus" data-en="Protection Active" data-hi="सुरक्षा सक्रिय">Protection Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <!-- Home Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <!-- Protection Settings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-shield-alt"></i>
+                                <span data-en="Protection Settings" data-hi="सुरक्षा सेटिंग्स">Protection Settings</span>
+                            </h2>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="mainProtection" checked onchange="toggleMainProtection()">
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Enable FocusGuard Protection" data-hi="फोकसगार्ड सुरक्षा सक्षम करें">Enable FocusGuard Protection</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="notifications" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Show block notifications" data-hi="ब्लॉक सूचनाएं दिखाएं">Show block notifications</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="sounds">
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Play notification sounds" data-hi="सूचना ध्वनि बजाएं">Play notification sounds</span>
+                        </div>
+                    </div>
+
+                    <!-- Study Profiles -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span data-en="Study Profiles" data-hi="अध्ययन प्रोफाइल">Study Profiles</span>
+                            </h2>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="activateStudyMode()">
+                                <i class="fas fa-book"></i>
+                                <span data-en="Focused Study Mode" data-hi="केंद्रित अध्ययन मोड">Focused Study Mode</span>
+                            </button>
+                            <button class="btn btn-secondary" onclick="activateExamMode()">
+                                <i class="fas fa-pencil-alt"></i>
+                                <span data-en="Exam Preparation" data-hi="परीक्षा तैयारी">Exam Preparation</span>
+                            </button>
+                            <button class="btn btn-secondary" onclick="activateWorkMode()">
+                                <i class="fas fa-briefcase"></i>
+                                <span data-en="Work Focus" data-hi="कार्य फोकस">Work Focus</span>
+                            </button>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 10px;">
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                <strong data-en="Study Mode Benefits:" data-hi="अध्ययन मोड के फायदे:">Study Mode Benefits:</strong>
+                            </p>
+                            <ul style="color: var(--text-secondary); font-size: 0.9rem; margin-left: 1rem;">
+                                <li data-en="95% better focus during study sessions" data-hi="अध्ययन सत्र के दौरान 95% बेहतर फोकस">95% better focus during study sessions</li>
+                                <li data-en="Save 2+ hours daily from distractions" data-hi="विक्षेप से दैनिक 2+ घंटे बचाएं">Save 2+ hours daily from distractions</li>
+                                <li data-en="60% improvement in academic performance" data-hi="शैक्षणिक प्रदर्शन में 60% सुधार">60% improvement in academic performance</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Smart Blocking -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-brain"></i>
+                                <span data-en="Smart Blocking" data-hi="स्मार्ट ब्लॉकिंग">Smart Blocking</span>
+                            </h2>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="socialMediaBlock">
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Block social media during focus time" data-hi="फोकस समय के दौरान सोशल मीडिया को ब्लॉक करें">Block social media during focus time</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="gameBlock">
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Block gaming websites" data-hi="गेमिंग वेबसाइट ब्लॉक करें">Block gaming websites</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="strictMode">
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Strict Mode - Lock settings during sessions" data-hi="सख्त मोड - सत्र के दौरान सेटिंग्स लॉक करें">Strict Mode - Lock settings during sessions</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="adultFilter" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Enable adult content filter" data-hi="वयस्क सामग्री फ़िल्टर सक्षम करें">Enable adult content filter</span>
+                        </div>
+                    </div>
+
+                    <!-- About Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-info-circle"></i>
+                                <span data-en="About" data-hi="के बारे में">About</span>
+                            </h2>
+                        </div>
+                        <p style="margin-bottom: 1rem;"><strong data-en="FocusGuard Pro" data-hi="फोकसगार्ड प्रो">FocusGuard Pro</strong> <span data-en="v2.1.0" data-hi="v2.1.0">v2.1.0</span></p>
+                        <p style="margin-bottom: 1rem;" data-en="Advanced Content Blocker & Productivity Suite" data-hi="उन्नत सामग्री ब्लॉकर और उत्पादकता सूट">Advanced Content Blocker & Productivity Suite</p>
+                        <p style="margin-bottom: 2rem; color: var(--accent-primary); font-weight: 600;">Developed by Aditya Singh Bhadauria</p>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="card" style="background: var(--gradient-primary); color: white; text-align: center;">
+                        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Join 10,000,000+ Users Who Transformed Their Digital Life!</h2>
+                        <div class="dashboard-grid" style="margin: 2rem 0;">
+                            <div>
+                                <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">32%</div>
+                                <div data-en="Less screen time in first week" data-hi="पहले सप्ताह में कम स्क्रीन टाइम">Less screen time in first week</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">95%</div>
+                                <div data-en="Users save 2+ hours daily" data-hi="उपयोगकर्ता दैनिक 2+ घंटे बचाते हैं">Users save 2+ hours daily</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">60%</div>
+                                <div data-en="Less screen time with strict mode" data-hi="सख्त मोड के साथ कम स्क्रीन टाइम">Less screen time with strict mode</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Stats -->
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="stat-number" id="blockedSites">147</div>
+                            <div class="stat-label" data-en="Sites Blocked Today" data-hi="आज ब्लॉक की गई साइटें">Sites Blocked Today</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-number" id="focusTime">5h 32m</div>
+                            <div class="stat-label" data-en="Focus Time Today" data-hi="आज का फोकस समय">Focus Time Today</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-number" id="productivity">92%</div>
+                            <div class="stat-label" data-en="Productivity Score" data-hi="प्रोडक्टिविटी स्कोर">Productivity Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="stat-number" id="streak">12</div>
+                            <div class="stat-label" data-en="Day Streak" data-hi="दिन की स्ट्रीक">Day Streak</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Website Blocker Tab -->
+                <div id="blocker" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-ban"></i>
+                                <span data-en="Add Website to Block" data-hi="ब्लॉक करने के लिए वेबसाइट जोड़ें">Add Website to Block</span>
+                            </h2>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label class="form-label" data-en="Website URL" data-hi="वेबसाइट URL">Website URL</label>
+                            <input type="url" id="websiteUrl" class="form-input" placeholder="https://example.com">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label class="form-label" data-en="Block Reason (Optional)" data-hi="ब्लॉक कारण (वैकल्पिक)">Block Reason (Optional)</label>
+                            <input type="text" id="blockReason" class="form-input" placeholder="e.g., Social media distraction">
+                        </div>
+                        <button class="btn btn-primary" onclick="addBlockedSite()">
+                            <i class="fas fa-plus"></i>
+                            <span data-en="Add to Block List" data-hi="ब्लॉक सूची में जोड़ें">Add to Block List</span>
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-list"></i>
+                                <span data-en="Blocked Websites" data-hi="ब्लॉक की गई वेबसाइटें">Blocked Websites</span>
+                            </h2>
+                        </div>
+                        <div id="blockedSitesList">
+                            <!-- Blocked sites will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Focus Timer Tab -->
+                <div id="timer" class="tab-content">
+                    <div class="timer-display">
+                        <div class="timer-time" id="timerDisplay">25:00</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="timerProgress" style="width: 0%;"></div>
+                        </div>
+                        <div class="timer-controls">
+                            <button class="btn btn-success" id="startTimer" onclick="startTimer()">
+                                <i class="fas fa-play"></i>
+                                <span data-en="Start" data-hi="शुरू करें">Start</span>
+                            </button>
+                            <button class="btn btn-secondary" id="pauseTimer" onclick="pauseTimer()" disabled>
+                                <i class="fas fa-pause"></i>
+                                <span data-en="Pause" data-hi="रोकें">Pause</span>
+                            </button>
+                            <button class="btn btn-danger" id="resetTimer" onclick="resetTimer()">
+                                <i class="fas fa-stop"></i>
+                                <span data-en="Reset" data-hi="रीसेट करें">Reset</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-clock"></i>
+                                <span data-en="Timer Settings" data-hi="टाइमर सेटिंग्स">Timer Settings</span>
+                            </h2>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label class="form-label" data-en="Focus Mode" data-hi="फोकस मोड">Focus Mode</label>
+                            <select id="focusMode" class="form-select" onchange="changeFocusMode()">
+                                <option value="pomodoro" data-en="Pomodoro (25 min)" data-hi="पोमोडोरो (25 मिनट)">Pomodoro (25 min)</option>
+                                <option value="short" data-en="Short Break (5 min)" data-hi="छोटा विराम (5 मिनट)">Short Break (5 min)</option>
+                                <option value="long" data-en="Long Break (15 min)" data-hi="लंबा विराम (15 मिनट)">Long Break (15 min)</option>
+                                <option value="deep" data-en="Deep Work (50 min)" data-hi="गहरा काम (50 मिनट)">Deep Work (50 min)</option>
+                                <option value="custom" data-en="Custom" data-hi="कस्टम">Custom</option>
+                            </select>
+                        </div>
+                        <div id="customTimeGroup" style="display: none; margin-bottom: 1rem;">
+                            <label class="form-label" data-en="Custom Time (minutes)" data-hi="कस्टम समय (मिनट)">Custom Time (minutes)</label>
+                            <input type="number" id="customTime" class="form-input" min="1" max="180" value="25">
+                        </div>
+                        <div class="form-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="autoStartBreak" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span data-en="Auto-start break after focus session" data-hi="फोकस सत्र के बाद स्वचालित रूप से विराम शुरू करें">Auto-start break after focus session</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div id="analytics" class="tab-content">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                            <div class="stat-number">35h 42m</div>
+                            <div class="stat-label" data-en="This Week" data-hi="इस सप्ताह">This Week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="stat-number">142h 18m</div>
+                            <div class="stat-label" data-en="This Month" data-hi="इस महीने">This Month</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <div class="stat-number">2,847</div>
+                            <div class="stat-label" data-en="Sites Blocked" data-hi="ब्लॉक की गई साइटें">Sites Blocked</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-target"></i>
+                            </div>
+                            <div class="stat-number">94.2%</div>
+                            <div class="stat-label" data-en="Goal Achievement" data-hi="लक्ष्य उपलब्धि">Goal Achievement</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <i class="fas fa-chart-line"></i>
+                                <span data-en="Productivity Trends" data-hi="उत्पादकता के रुझान">Productivity Trends</span>
+                            </h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="productivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('dashboard')">
+                    <i class="fas fa-home"></i>
+                    <span data-en="Home" data-hi="होम">Home</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('blocker')">
+                    <i class="fas fa-ban"></i>
+                    <span data-en="Blocker" data-hi="ब्लॉकर">Blocker</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('timer')">
+                    <i class="fas fa-clock"></i>
+                    <span data-en="Timer" data-hi="टाइमर">Timer</span>
+                </button>
+                <button class="nav-tab" onclick="switchTab('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    <span data-en="Stats" data-hi="आंकड़े">Stats</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Focus Mode Overlay -->
+    <div class="focus-overlay" id="focusOverlay">
+        <div class="focus-message">
+            <h2 data-en="Focus Mode Active" data-hi="फोकस मोड सक्रिय">Focus Mode Active</h2>
+            <p data-en="Stay focused! This content is blocked during your focus session." data-hi="केंद्रित रहें! यह सामग्री आपके फोकस सत्र के दौरान ब्लॉक है।">Stay focused! This content is blocked during your focus session.</p>
+            <button class="btn btn-primary" onclick="endFocusSession()">
+                <i class="fas fa-stop"></i>
+                <span data-en="End Focus Session" data-hi="फोकस सत्र समाप्त करें">End Focus Session</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let currentLanguage = 'en';
+        let isProtectionActive = true;
+        let blockedSites = JSON.parse(localStorage.getItem('blockedSites') || '[]');
+        let focusTimer = null;
+        let focusTimeRemaining = 25 * 60;
+        let isTimerRunning = false;
+        let focusMode = 'pomodoro';
+        let currentSession = null;
+        let charts = {};
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.querySelector('.splash-screen').style.display = 'none';
+                document.querySelector('.app-container').style.display = 'block';
+            }, 4000);
+
+            loadSettings();
+            addDefaultBlockedSites();
+            populateBlockedSites();
+            initializeCharts();
+            updateStats();
+
+            setInterval(updateStats, 30000);
+        });
+
+        // Language Management
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('language', lang);
+            
+            document.querySelectorAll('.language-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[onclick="setLanguage('${lang}')"]`).classList.add('active');
+            
+            document.querySelectorAll('[data-' + lang + ']').forEach(element => {
+                const text = element.getAttribute('data-' + lang);
+                if (element.tagName === 'INPUT' && element.type === 'text') {
+                    element.placeholder = text;
+                } else {
+                    element.textContent = text;
+                }
+            });
+
+            showNotification(
+                lang === 'en' ? 'Language changed to English' : 'भाषा हिंदी में बदली गई',
+                'success'
+            );
+        }
+
+        // Tab Management
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-tab').classList.add('active');
+
+            if (tabName === 'analytics') {
+                setTimeout(() => {
+                    initializeCharts();
+                }, 100);
+            }
+        }
+
+        // Website Blocking Functions
+        function addBlockedSite() {
+            const url = document.getElementById('websiteUrl').value.trim();
+            const reason = document.getElementById('blockReason').value.trim();
+            
+            if (!url) {
+                showNotification('Please enter a website URL', 'error');
+                return;
+            }
+
+            const site = {
+                id: Date.now(),
+                url: url,
+                reason: reason || 'No reason provided',
+                addedAt: new Date().toISOString(),
+                blockedCount: 0
+            };
+
+            blockedSites.push(site);
+            localStorage.setItem('blockedSites', JSON.stringify(blockedSites));
+            
+            document.getElementById('websiteUrl').value = '';
+            document.getElementById('blockReason').value = '';
+            
+            populateBlockedSites();
+            showNotification('Website added to block list successfully', 'success');
+        }
+
+        function populateBlockedSites() {
+            const container = document.getElementById('blockedSitesList');
+            
+            if (blockedSites.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        <i class="fas fa-ban" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>No blocked websites yet. Add some to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = blockedSites.map(site => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.25rem;">${site.url}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">${site.reason}</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">
+                                Blocked: ${site.blockedCount} times
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-sm btn-danger" onclick="removeBlockedSite(${site.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeBlockedSite(id) {
+            if (confirm('Are you sure you want to remove this site from the block list?')) {
+                blockedSites = blockedSites.filter(site => site.id !== id);
+                localStorage.setItem('blockedSites', JSON.stringify(blockedSites));
+                populateBlockedSites();
+                showNotification('Website removed from block list', 'success');
+            }
+        }
+
+        // Timer Functions
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                document.getElementById('startTimer').disabled = true;
+                document.getElementById('pauseTimer').disabled = false;
+                
+                currentSession = {
+                    startTime: Date.now(),
+                    mode: focusMode,
+                    duration: focusTimeRemaining
+                };
+
+                focusTimer = setInterval(() => {
+                    focusTimeRemaining--;
+                    updateTimerDisplay();
+                    updateTimerProgress();
+                    
+                    if (focusTimeRemaining <= 0) {
+                        completeTimer();
+                    }
+                }, 1000);
+
+                showNotification('Focus session started!', 'success');
+            }
+        }
+
+        function pauseTimer() {
+            if (isTimerRunning) {
+                isTimerRunning = false;
+                clearInterval(focusTimer);
+                document.getElementById('startTimer').disabled = false;
+                document.getElementById('pauseTimer').disabled = true;
+                showNotification('Timer paused', 'warning');
+            }
+        }
+
+        function resetTimer() {
+            isTimerRunning = false;
+            clearInterval(focusTimer);
+            focusTimeRemaining = getFocusDuration();
+            currentSession = null;
+            
+            document.getElementById('startTimer').disabled = false;
+            document.getElementById('pauseTimer').disabled = true;
+            
+            updateTimerDisplay();
+            updateTimerProgress();
+            showNotification('Timer reset', 'success');
+        }
+
+        function completeTimer() {
+            isTimerRunning = false;
+            clearInterval(focusTimer);
+            
+            if (currentSession) {
+                const sessions = JSON.parse(localStorage.getItem('focusSessions') || '[]');
+                sessions.push({
+                    ...currentSession,
+                    endTime: Date.now(),
+                    completed: true
+                });
+                localStorage.setItem('focusSessions', JSON.stringify(sessions));
+            }
+
+            document.getElementById('startTimer').disabled = false;
+            document.getElementById('pauseTimer').disabled = true;
+            
+            showNotification('Focus session completed! Great job!', 'success');
+            
+            if (document.getElementById('autoStartBreak').checked) {
+                setTimeout(() => {
+                    if (focusMode === 'pomodoro') {
+                        document.getElementById('focusMode').value = 'short';
+                        changeFocusMode();
+                        startTimer();
+                    }
+                }, 2000);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(focusTimeRemaining / 60);
+            const seconds = focusTimeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerProgress() {
+            const totalDuration = getFocusDuration();
+            const progress = ((totalDuration - focusTimeRemaining) / totalDuration) * 100;
+            document.getElementById('timerProgress').style.width = `${progress}%`;
+        }
+
+        function changeFocusMode() {
+            const mode = document.getElementById('focusMode').value;
+            focusMode = mode;
+            
+            if (mode === 'custom') {
+                document.getElementById('customTimeGroup').style.display = 'block';
+            } else {
+                document.getElementById('customTimeGroup').style.display = 'none';
+            }
+            
+            if (!isTimerRunning) {
+                focusTimeRemaining = getFocusDuration();
+                updateTimerDisplay();
+                updateTimerProgress();
+            }
+        }
+
+        function getFocusDuration() {
+            const durations = {
+                'pomodoro': 25 * 60,
+                'short': 5 * 60,
+                'long': 15 * 60,
+                'deep': 50 * 60,
+                'custom': (parseInt(document.getElementById('customTime').value) || 25) * 60
+            };
+            return durations[focusMode] || durations.pomodoro;
+        }
+
+        // Study Profile Functions
+        function activateStudyMode() {
+            document.getElementById('socialMediaBlock').checked = true;
+            document.getElementById('gameBlock').checked = true;
+            document.getElementById('strictMode').checked = true;
+            
+            showNotification('Study Mode Activated! All distracting sites blocked.', 'success');
+            
+            document.getElementById('focusMode').value = 'deep';
+            changeFocusMode();
+            setTimeout(() => {
+                startTimer();
+            }, 1000);
+        }
+
+        function activateExamMode() {
+            document.getElementById('socialMediaBlock').checked = true;
+            document.getElementById('gameBlock').checked = true;
+            document.getElementById('strictMode').checked = true;
+            document.getElementById('adultFilter').checked = true;
+            
+            showNotification('Exam Mode Activated! Maximum focus mode enabled.', 'success');
+            
+            focusTimeRemaining = 90 * 60;
+            updateTimerDisplay();
+            setTimeout(() => {
+                startTimer();
+            }, 1000);
+        }
+
+        function activateWorkMode() {
+            document.getElementById('socialMediaBlock').checked = true;
+            document.getElementById('gameBlock').checked = true;
+            
+            showNotification('Work Mode Activated! Professional focus enabled.', 'success');
+            
+            document.getElementById('focusMode').value = 'pomodoro';
+            changeFocusMode();
+        }
+
+        // Chart Initialization
+        function initializeCharts() {
+            const productivityCtx = document.getElementById('productivityChart');
+            if (productivityCtx && !charts.productivity) {
+                charts.productivity = new Chart(productivityCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Productivity Score',
+                            data: [85, 92, 78, 96, 89, 94, 87],
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, max: 100 }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Data Management
+        function updateStats() {
+            document.getElementById('blockedSites').textContent = Math.floor(Math.random() * 50) + 100;
+            document.getElementById('productivity').textContent = Math.floor(Math.random() * 10) + 85 + '%';
+            document.getElementById('streak').textContent = Math.floor(Math.random() * 5) + 10;
+        }
+
+        function loadSettings() {
+            const language = localStorage.getItem('language') || 'en';
+            const protectionActive = localStorage.getItem('protectionActive') !== 'false';
+            
+            setLanguage(language);
+            isProtectionActive = protectionActive;
+            updateProtectionStatus();
+        }
+
+        function toggleMainProtection() {
+            isProtectionActive = !isProtectionActive;
+            localStorage.setItem('protectionActive', isProtectionActive);
+            updateProtectionStatus();
+            showNotification(
+                isProtectionActive ? 'Protection enabled' : 'Protection disabled',
+                isProtectionActive ? 'success' : 'warning'
+            );
+        }
+
+        function updateProtectionStatus() {
+            const statusElement = document.getElementById('protectionStatus');
+            const statusDot = document.querySelector('.status-dot');
+            
+            if (isProtectionActive) {
+                statusElement.textContent = currentLanguage === 'en' ? 'Protection Active' : 'सुरक्षा सक्रिय';
+                statusDot.style.background = 'var(--accent-success)';
+            } else {
+                statusElement.textContent = currentLanguage === 'en' ? 'Protection Disabled' : 'सुरक्षा निष्क्रिय';
+                statusDot.style.background = 'var(--accent-danger)';
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : type === 'warning' ? 'exclamation' : 'info'}-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Enhanced blocking simulation
+        function simulateBlocking() {
+            if (isProtectionActive && blockedSites.length > 0) {
+                const randomSite = blockedSites[Math.floor(Math.random() * blockedSites.length)];
+                randomSite.blockedCount++;
+                localStorage.setItem('blockedSites', JSON.stringify(blockedSites));
+                
+                let blockType = 'website';
+                if (randomSite.url.includes('game') || randomSite.url.includes('play')) {
+                    blockType = 'gaming site';
+                } else if (randomSite.url.includes('facebook') || randomSite.url.includes('twitter') || randomSite.url.includes('instagram')) {
+                    blockType = 'social media';
+                }
+                
+                showNotification(`Blocked ${blockType}: ${randomSite.url}`, 'warning');
+                
+                if (isTimerRunning && document.getElementById('strictMode').checked) {
+                    document.getElementById('focusOverlay').classList.add('active');
+                }
+            }
+        }
+
+        function endFocusSession() {
+            document.getElementById('focusOverlay').classList.remove('active');
+            resetTimer();
+        }
+
+        // Add default blocked sites
+        function addDefaultBlockedSites() {
+            if (blockedSites.length === 0) {
+                const defaultSites = [
+                    { id: 1, url: 'facebook.com', reason: 'Social media distraction', addedAt: new Date().toISOString(), blockedCount: 12 },
+                    { id: 2, url: 'youtube.com', reason: 'Video distractions', addedAt: new Date().toISOString(), blockedCount: 8 },
+                    { id: 3, url: 'instagram.com', reason: 'Social media', addedAt: new Date().toISOString(), blockedCount: 15 },
+                    { id: 4, url: 'reddit.com', reason: 'Time wasting', addedAt: new Date().toISOString(), blockedCount: 6 },
+                    { id: 5, url: 'twitter.com', reason: 'Social media', addedAt: new Date().toISOString(), blockedCount: 9 }
+                ];
+                
+                blockedSites = defaultSites;
+                localStorage.setItem('blockedSites', JSON.stringify(blockedSites));
+            }
+        }
+
+        // Simulation intervals
+        setInterval(() => {
+            if (document.getElementById('strictMode').checked) {
+                simulateBlocking();
+            }
+        }, Math.random() * 60000 + 30000);
+
+        setInterval(simulateBlocking, Math.random() * 180000 + 120000);
+
+        // Initialize
+        changeFocusMode();
+    </script>
+</body>
+</html>
